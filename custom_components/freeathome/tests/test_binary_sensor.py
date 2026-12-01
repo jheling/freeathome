@@ -71,6 +71,29 @@ class TestBinarySensors:
         assert sensor.state == "0"
 
 
+    async def test_refresh_skips_binary_sensors(self, _):
+        """refresh_devices() must not replay stateless sensor events or call update handlers."""
+        client = get_client()
+        await client.find_devices(True)
+
+        sensor = next((el for el in client.get_devices("binary_sensor") if el.lookup_key == "ABB700D12345/ch0000"))
+        assert sensor.state == "1"
+
+        handler_calls = []
+        client._update_handlers.append(handler_calls.append)
+
+        with patch.object(client, "get_config", AsyncMock(return_value=load_fixture("100C_update_sensor.xml"))):
+            assert await client.refresh_devices() is True
+
+        assert sensor.state == "1"
+        assert handler_calls == []
+
+        # A regular push update is still applied and reported to update handlers
+        await client.update_devices(load_fixture("100C_update_sensor.xml"))
+        assert sensor.state == "0"
+        assert len(handler_calls) == 1
+
+
     async def test_sensor_no_room_name(self, _):
         client = get_client()
         await client.find_devices(False)

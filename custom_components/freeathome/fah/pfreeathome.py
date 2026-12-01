@@ -580,11 +580,12 @@ class Client(slixmpp.ClientXMPP):
         if args:
             await self.update_devices(args[0])
 
-    async def update_devices(self, xml, initializing=False):
+    async def update_devices(self, xml, initializing=False, refresh=False):
         """Parse received update XML and update devices."""
-        # Notify update handlers
-        for handler in self._update_handlers:
-            handler(xml)
+        # Notify update handlers only for push updates, not full-XML state refreshes.
+        if not refresh:
+            for handler in self._update_handlers:
+                handler(xml)
 
         # Ugly hack: Some SysAPs seem to return invalid XML, i.e. duplicate name attributes
         # Strip them altogether.
@@ -653,6 +654,11 @@ class Client(slixmpp.ClientXMPP):
 
                             if lookup_key in self.monitored_datapoints and value is not None:
                                 monitoring_device = self.monitored_datapoints[lookup_key]
+                                # During a state refresh (getAll), skip stateless buttons/sensors so
+                                # no events are replayed and the 840 s cyclic-repeat timer of motion
+                                # detectors is left untouched.
+                                if refresh and isinstance(monitoring_device, FahBinarySensor):
+                                    continue
                                 LOG.debug("%s %s: received datapoint %s = %s", monitoring_device.__class__.__name__, monitoring_device.name, lookup_key, value.text)
                                 if isinstance(monitoring_device, FahBinarySensor):
                                     monitoring_device.update_datapoint(datapoint_id, value.text, initializing=initializing)
@@ -766,10 +772,10 @@ class Client(slixmpp.ClientXMPP):
         return device
 
 
-    async def get_config(self, pretty=False):
+    async def get_config(self, pretty=False, timeout=None):
         """Get config file via getAll RPC"""
         pretty_value = 1 if pretty else 0
-        my_iq = await self.send_rpc_iq('RemoteInterface.getAll', 'de', 2, pretty_value, 0)
+        my_iq = await self.send_rpc_iq('RemoteInterface.getAll', 'de', 2, pretty_value, 0, timeout=timeout)
         my_iq.enable('rpc_query')
 
         if my_iq['rpc_query']['method_response']['fault'] is not None:
@@ -779,6 +785,15 @@ class Client(slixmpp.ClientXMPP):
 
         args = xml2py(my_iq['rpc_query']['method_response']['params'])
         return args[0]
+
+    async def refresh_devices(self, timeout=45):
+        """Fetch current SysAP XML via getAll and refresh non-event devices."""
+        config = await self.get_config(timeout=timeout)
+        if config is None:
+            return False
+
+        await self.update_devices(config, initializing=True, refresh=True)
+        return True
 
     async def get_all_xml(self):
         config = await self.get_config()
@@ -1156,3 +1171,9 @@ class FreeAtHomeSysApp(object):
             await self.xmpp.find_devices(self._use_room_names, self._switch_as_x)
         except IqError as error:
             raise error
+
+    async def refresh_devices(self, timeout=45):
+        """Refresh device states from SysAP without reconnecting."""
+        if self.xmpp is None:
+            return False
+        return await self.xmpp.refresh_devices(timeout=timeout)

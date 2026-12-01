@@ -127,6 +127,7 @@ class FreeAtHomeCover(CoverEntity):
         """Return device specific state attributes."""
         return {
                 "forced_position": self.cover_device.get_forced_cover_position(),
+                "move_state": self.cover_device.get_move_state(),
                 }
 
     async def async_force_position(self, forced_position):
