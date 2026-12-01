@@ -1,6 +1,9 @@
 dump:
   description: "Dump free@home XML configuration to config folder"
 
+refresh:
+  description: "Refresh device states from free@home SysAP without reloading the integration"
+
 monitor:
   description: "Monitor free@home XML messages and dump to file in config folder"
   fields:

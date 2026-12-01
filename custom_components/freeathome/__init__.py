@@ -4,7 +4,7 @@ import logging
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, SOURCE_IMPORT
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, SupportsResponse
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import entity_registry as er, event
 from homeassistant.const import CONF_HOST, CONF_USERNAME, CONF_PASSWORD, CONF_PORT, EVENT_HOMEASSISTANT_STOP
@@ -30,6 +30,7 @@ PLATFORMS = [
 
 SERVICE_DUMP = "dump"
 SERVICE_MONITOR = "monitor"
+SERVICE_REFRESH = "refresh"
 
 # Validation of the user's configuration
 CONFIG_SCHEMA = vol.Schema({
@@ -181,6 +182,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     vol.Optional("duration", default=5): int,
                 }
             ),
+            )
+
+    async def async_refresh_service(call):
+        """Refresh device states from SysAP via getAll without reloading."""
+        refreshed_all = bool(hass.data[DOMAIN])
+        for sysap in hass.data[DOMAIN].values():
+            host = sysap.host
+            try:
+                ok = await sysap.refresh_devices()
+            except Exception as err:
+                _LOGGER.warning("Failed to refresh free@home states for host %s: %s", host, err)
+                refreshed_all = False
+            else:
+                if ok:
+                    _LOGGER.info("Refreshed free@home device states for host %s", host)
+                else:
+                    _LOGGER.warning("Refresh returned no config for free@home host %s", host)
+                    refreshed_all = False
+
+        return {"refreshed": refreshed_all}
+
+    hass.services.async_register(
+            DOMAIN,
+            SERVICE_REFRESH,
+            async_refresh_service,
+            supports_response=SupportsResponse.OPTIONAL,
             )
 
     return True
