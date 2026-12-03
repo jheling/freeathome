@@ -300,7 +300,11 @@ class Client(slixmpp.ClientXMPP):
         self.x_jid = jid
         self._host = host
         self._port = port
-        self.reconnect = reconnect
+        # Not called "reconnect": that name belongs to slixmpp.XMLStream.reconnect(),
+        # which the ping keepalive (xep_0199) calls on a ping timeout. A bool in
+        # its place made every ping timeout fail with
+        # "TypeError: 'bool' object is not callable".
+        self.auto_reconnect = reconnect
         self.component_path = component_path
         # Identifies the SysAP in the unique id of its virtual devices. Set by
         # the caller, since only Home Assistant knows the config entry.
@@ -343,12 +347,22 @@ class Client(slixmpp.ClientXMPP):
         register_stanza_plugin(EventItem, ItemUpdate)
         register_stanza_plugin(EventItem, ItemUpdateEncrypted)
 
+    def reconnect(self, wait=2.0, reason="Reconnecting"):
+        """Drop the connection and leave the reconnect to _disconnected().
+
+        slixmpp calls this, for example from the ping keepalive. Its own
+        implementation would connect again by itself, next to the reconnect
+        in _disconnected(), and it would not honour auto_reconnect nor renew
+        the SASL handler.
+        """
+        self.disconnect(wait, reason)
+
     async def _disconnected(self, event):
         """ If connection is lost, try to reconnect """
         LOG.warn("Connection with SysAP lost")
         self.connect_in_error = True
         self._stop_app_indicator()
-        if not self.reconnect:
+        if not self.auto_reconnect:
             return
 
         await asyncio.sleep(2)
@@ -1088,7 +1102,7 @@ class FreeAtHomeSysApp(object):
         if self.xmpp is not None:
             # Make sure that client does not reconnect
             LOG.info("Disconnecting connection with Free@Home")
-            self.xmpp.reconnect = False
+            self.xmpp.auto_reconnect = False
             self.xmpp.disconnect()
 
         return True
