@@ -1,9 +1,11 @@
 import asyncio
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 pytestmark = pytest.mark.asyncio
 
+from fah import pfreeathome
 from fah.pfreeathome import Client, FreeAtHomeSysApp
 
 
@@ -30,10 +32,46 @@ async def test_reconnect_only_disconnects():
     client.disconnect = MagicMock()
     client.connect = MagicMock()
 
-    client.reconnect(0.0, "Ping timeout after 30s")
+    client.reconnect(2.0, "Reconnecting")
+
+    client.disconnect.assert_called_once_with(2.0, "Reconnecting")
+    client.connect.assert_not_called()
+
+
+def ping_timeouts(client, monkeypatch, times):
+    """Report a ping timeout at each of the given monotonic times."""
+    for now in times:
+        # Only the module's view of the clock, the event loop keeps the real one.
+        monkeypatch.setattr(pfreeathome, "time", SimpleNamespace(monotonic=lambda now=now: now))
+        client.reconnect(0.0, "Ping timeout after 30s")
+
+
+async def test_single_ping_timeouts_keep_the_connection(monkeypatch):
+    client = make_client()
+    client.disconnect = MagicMock()
+
+    ping_timeouts(client, monkeypatch, [1000, 1060])
+
+    client.disconnect.assert_not_called()
+
+
+async def test_three_ping_timeouts_in_a_row_reconnect(monkeypatch):
+    client = make_client()
+    client.disconnect = MagicMock()
+
+    ping_timeouts(client, monkeypatch, [1000, 1060, 1120])
 
     client.disconnect.assert_called_once_with(0.0, "Ping timeout after 30s")
-    client.connect.assert_not_called()
+
+
+async def test_an_answered_ping_starts_the_count_again(monkeypatch):
+    client = make_client()
+    client.disconnect = MagicMock()
+
+    # The gap of 300 s means that pings in between were answered.
+    ping_timeouts(client, monkeypatch, [1000, 1060, 1360, 1420])
+
+    client.disconnect.assert_not_called()
 
 
 async def test_lost_connection_is_restored(monkeypatch):

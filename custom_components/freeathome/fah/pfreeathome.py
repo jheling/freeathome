@@ -16,6 +16,7 @@ import sys
 import os
 import random
 import ssl
+import time
 import hmac
 
 from packaging import version
@@ -305,6 +306,8 @@ class Client(slixmpp.ClientXMPP):
         # its place made every ping timeout fail with
         # "TypeError: 'bool' object is not callable".
         self.auto_reconnect = reconnect
+        self._ping_timeouts = 0
+        self._last_ping_timeout = 0.0
         self.component_path = component_path
         # Identifies the SysAP in the unique id of its virtual devices. Set by
         # the caller, since only Home Assistant knows the config entry.
@@ -347,14 +350,36 @@ class Client(slixmpp.ClientXMPP):
         register_stanza_plugin(EventItem, ItemUpdate)
         register_stanza_plugin(EventItem, ItemUpdateEncrypted)
 
+    # A single unanswered ping does not mean that the connection is gone. One
+    # SysAP showed 153 single ping timeouts in three days while updates kept
+    # arriving; dropping the connection each time would lose those updates.
+    PING_TIMEOUTS_BEFORE_RECONNECT = 3
+    # Pings go out every 60 s. A timeout longer ago than this had an answered
+    # ping in between, so the count starts again.
+    PING_TIMEOUT_WINDOW = 150
+
     def reconnect(self, wait=2.0, reason="Reconnecting"):
         """Drop the connection and leave the reconnect to _disconnected().
 
         slixmpp calls this, for example from the ping keepalive. Its own
         implementation would connect again by itself, next to the reconnect
         in _disconnected(), and it would not honour auto_reconnect nor renew
-        the SASL handler.
+        the SASL handler. Ping timeouts only count until
+        PING_TIMEOUTS_BEFORE_RECONNECT of them came in a row.
         """
+        if str(reason).startswith("Ping timeout"):
+            now = time.monotonic()
+            if now - self._last_ping_timeout > self.PING_TIMEOUT_WINDOW:
+                self._ping_timeouts = 0
+            self._last_ping_timeout = now
+            self._ping_timeouts += 1
+            if self._ping_timeouts < self.PING_TIMEOUTS_BEFORE_RECONNECT:
+                LOG.debug("SysAP did not answer a ping (%d of %d), keeping the connection",
+                          self._ping_timeouts, self.PING_TIMEOUTS_BEFORE_RECONNECT)
+                return
+            LOG.warning("SysAP did not answer %d pings in a row, reconnecting",
+                        self._ping_timeouts)
+            self._ping_timeouts = 0
         self.disconnect(wait, reason)
 
     async def _disconnected(self, event):
