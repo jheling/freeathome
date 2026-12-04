@@ -1,7 +1,7 @@
 ''' Support for Free@Home Sensor devices like temperature sensors, lux sensors '''
 import logging
 
-from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     LIGHT_LUX,
     PERCENTAGE,
@@ -192,6 +192,9 @@ class FreeAtHomeOtherSensor(FreeAtHomeSensor):
 
 
 class FreeAtHomeTemperatureSensor(FreeAtHomeSensor):
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    
     def __init__(self, device: FahDevice):
         FreeAtHomeSensor.__init__(self, device)
 
@@ -208,7 +211,9 @@ class FreeAtHomeTemperatureSensor(FreeAtHomeSensor):
 
 class FreeAtHomeThermostatTemperatureSensor(SensorEntity):
     """ Current temperature sensor mapped from Free@Home thermostats """
-
+    
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    
     def __init__(self, device):
         self.sensor_device = device
         self._name = f"{self.sensor_device.name} Temperature"
