@@ -47,6 +47,7 @@ from .devices.fah_thermostat import FahThermostat
 from .devices.fah_light_scene import FahLightScene
 from .devices.fah_light_group import FahLightGroup
 from .devices.fah_cover import FahCover
+from .devices.fah_cover_group import FahCoverGroup
 from .devices.fah_sensor import FahSensor
 from .devices.fah_lock import FahLock
 
@@ -935,7 +936,7 @@ class Client(slixmpp.ClientXMPP):
                     LOG.debug(get_all_datapoints_as_str(channel))
 
                     # Ask all classes if the current function ID should be handled
-                    for fah_class in [FahLight, FahSwitch, FahTrigger, FahCover, FahBinarySensor, FahThermostat, FahLightScene, FahLightGroup, FahSensor, FahLock]:
+                    for fah_class in [FahLight, FahSwitch, FahTrigger, FahCover, FahCoverGroup, FahBinarySensor, FahThermostat, FahLightScene, FahLightGroup, FahSensor, FahLock]:
                         # Add position suffix to name, e.g. 'LT' for left, top
                         position_suffix = NAME_IDS_TO_BINARY_SENSOR_SUFFIX.get(channel_name_id, '')
 
