@@ -106,3 +106,25 @@ class TestCoverGroup:
 
         await client.update_devices(group_update("odp0000", "2"))
         assert group.is_cover_opening() == True
+
+
+@patch("fah.pfreeathome.Client.get_config", return_value=load_fixture("4001_roller_shutter_group.xml"))
+class TestRollerShutterGroup:
+    async def test_no_tilt_without_slat_members(self, _):
+        """A group of roller shutters has the slat datapoints too, but no member listens on them."""
+        client = get_client()
+        await client.find_devices(False)
+
+        devices = client.get_devices("cover")
+        assert len(devices) == 1
+        group = devices[0]
+        assert isinstance(group, FahCoverGroup)
+        assert group.name == "Rolladen Gruppe"
+
+        assert group.supports_stop() == True
+        assert group.supports_position() == True
+        assert group.supports_tilt_position() == False
+        assert group.get_cover_tilt_position() is None
+
+        await group.set_cover_tilt_position(30)
+        client.set_datapoint.assert_not_called()

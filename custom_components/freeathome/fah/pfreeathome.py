@@ -54,7 +54,9 @@ from .devices.fah_lock import FahLock
 from .const import (
     NAME_IDS_TO_BINARY_SENSOR_SUFFIX,
     FUNCTION_IDS_AIR_QUALITY_SENSOR,
-    FUNCTION_IDS_WEATHER_STATION
+    FUNCTION_IDS_WEATHER_STATION,
+    PID_SET_ABSOLUTE_POSITION_SLATS,
+    PID_SYSAP_INFO_ABSOLUTE_POSITION_SLATS,
     )
 from .sysap_messages import new_messages
 
@@ -210,6 +212,18 @@ def get_datapoint_by_pairing_id(xmlnode, type, pairing_id):
             return datapoint.get('i')
 
     return None
+
+
+def get_addresses(xmlnode, type, pairing_id):
+    """Returns the addresses of all datapoints of a type with this pairing id below xmlnode."""
+    addresses = set()
+    for datapoints in xmlnode.iter(type):
+        for datapoint in datapoints.findall('dataPoint'):
+            datapoint_pairing_id = datapoint.get('pairingId')
+            if datapoint_pairing_id and int(datapoint_pairing_id, 16) == pairing_id:
+                addresses.update(address.text for address in datapoint.findall('address'))
+
+    return addresses
 
 
 def get_parameter_by_parameter_id(xmlnode, type, parameter_id):
@@ -814,6 +828,10 @@ class Client(slixmpp.ClientXMPP):
             # Now look for the devices
             devices = root.find('devices')
 
+            # A blind group has the slat datapoints whatever its members are.
+            # Members with slats listen on the address of the group's slat output.
+            slat_addresses = get_addresses(devices, 'inputs', PID_SET_ABSOLUTE_POSITION_SLATS)
+
             for device in devices.findall('device'):
                 device_serialnumber = device.get('serialNumber')
                 device_id = device.get('deviceId')
@@ -952,6 +970,12 @@ class Client(slixmpp.ClientXMPP):
                         # function with the returned pairing IDs.
                         if pairing_ids is not None:
                             datapoints = get_datapoints_by_pairing_ids(channel, pairing_ids)
+
+                            # Only offer tilt for a blind group if a member has slats
+                            if fah_class is FahCoverGroup and \
+                                    not get_addresses(channel, 'outputs', PID_SET_ABSOLUTE_POSITION_SLATS) & slat_addresses:
+                                datapoints.pop(PID_SET_ABSOLUTE_POSITION_SLATS, None)
+                                datapoints.pop(PID_SYSAP_INFO_ABSOLUTE_POSITION_SLATS, None)
 
                             # Create an empty for all non thermostat devices
                             parameters = {}
