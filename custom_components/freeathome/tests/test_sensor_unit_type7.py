@@ -36,8 +36,12 @@ class TestSensorUnitType7:
         await client.find_devices(True)
 
         devices = {el.lookup_key: el for el in client.devices}
-        assert set(devices) == {"ABB000000102/ch0011", "ABB000000102/ch0026"}
+        assert set(devices) == {
+                "ABB000000102/ch0011", "ABB000000102/ch0026",
+                "ABB000000102/ch0027", "ABB000000102/ch0028"}
         assert all(isinstance(el, FahBinarySensor) for el in devices.values())
+        assert devices["ABB000000102/ch0028"].supports_dimming_status()
+        assert not devices["ABB000000102/ch0027"].supports_dimming_status()
 
     async def test_unhandled_channel_is_logged(self, _, caplog):
         client = get_client()
