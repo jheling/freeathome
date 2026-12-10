@@ -548,14 +548,14 @@ class TestBinarySensorEvents:
                 None, {}, "ABB700D12345", "ch0000", function_id,
                 "Sensor/Dimmaktor 1/1-fach", datapoints)
 
-    @pytest.mark.parametrize("function_id", (0x0001, 0x0031, 0x1010, 0x1012))
+    @pytest.mark.parametrize("function_id", (0x0001, 0x0031, 0x1010, 0x1012, 0x1017))
     async def test_verified_dimming_functions_are_detected(self, function_id):
         sensor = self.make_sensor(
                 {PID_RELATIVE_SET_VALUE: "odp0003"}, function_id)
 
         assert sensor.supports_dimming_status()
 
-    @pytest.mark.parametrize("function_id", (0x0000, 0x1018, 0x101A))
+    @pytest.mark.parametrize("function_id", (0x0000, 0x1018, 0x101A, 0x101F))
     async def test_non_rocker_relative_datapoint_has_no_four_state_sensor(
             self, function_id):
         sensor = self.make_sensor(
