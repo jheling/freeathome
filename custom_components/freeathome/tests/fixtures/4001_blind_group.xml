@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project type="debug">
+ <strings />
+ <devices>
+  <device profile="0000" type="group" buildNumber="00000000" deviceFlavor="00" iconId="000E" maxAPDULength="31" softwareId="0004" softwareVersion="0.4" domainAddress="A035" deviceId="4001" nameId="02AD" name="Device" serialNumber="FFFF4001000B" commissioningState="ready" consistencyTag="0" copyId="0">
+   <attribute name="displayName">Raffstore-Gruppe [EG]</attribute>
+   <attribute name="floor">01</attribute>
+   <attribute name="offsetX">0.112841168772721</attribute>
+   <attribute name="offsetY">0.67651613297001</attribute>
+   <attribute name="room">03</attribute>
+   <channels>
+    <channel maxScenes="00" channelId="0204" proxyGroup="00" isActive="true" mask="FFFFFFFF" nameId="0167" persistentId="0000" sameLocation="true" i="ch0000" cid="FFFF0204">
+     <attribute name="functionId">4001</attribute>
+     <attribute name="selectedIcon">e</attribute>
+     <functions>
+      <function sensorMatchCode="00000001" isDefault="true" functionId="4001" nameId="0167" actuatorMatchCode="00000002" name="Shutter group" />
+     </functions>
+     <inputs>
+      <dataPoint dpt="1465" pairingId="0120" matchCode="00000001" i="idp0000" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">d94d</address>
+       <address timeSlot="0" primary="false" singleSink="false">9040</address>
+       <address timeSlot="0" primary="false" singleSink="false">235b</address>
+       <address timeSlot="0" primary="false" singleSink="false">96ac</address>
+       <address timeSlot="0" primary="false" singleSink="false">e610</address>
+       <address timeSlot="0" primary="false" singleSink="false">b060</address>
+       <address timeSlot="0" primary="false" singleSink="false">6aa2</address>
+      </dataPoint>
+      <dataPoint dpt="0501" pairingId="0121" matchCode="00000001" i="idp0001" full="false">
+       <value>0.571429</value>
+       <address timeSlot="0" primary="true" singleSink="false">2a2</address>
+       <address timeSlot="0" primary="false" singleSink="false">24c7</address>
+       <address timeSlot="0" primary="false" singleSink="false">40a0</address>
+       <address timeSlot="0" primary="false" singleSink="false">63f3</address>
+       <address timeSlot="0" primary="false" singleSink="false">41c1</address>
+       <address timeSlot="0" primary="false" singleSink="false">9327</address>
+       <address timeSlot="0" primary="false" singleSink="false">2652</address>
+      </dataPoint>
+      <dataPoint dpt="0501" pairingId="0122" matchCode="00000001" i="idp0002" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">242</address>
+       <address timeSlot="0" primary="false" singleSink="false">857b</address>
+       <address timeSlot="0" primary="false" singleSink="false">8a2b</address>
+       <address timeSlot="0" primary="false" singleSink="false">2c87</address>
+       <address timeSlot="0" primary="false" singleSink="false">7e4e</address>
+       <address timeSlot="0" primary="false" singleSink="false">5aff</address>
+       <address timeSlot="0" primary="false" singleSink="false">769a</address>
+      </dataPoint>
+      <dataPoint dpt="1503" pairingId="0111" matchCode="00000001" i="idp0003" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">2e09</address>
+       <address timeSlot="0" primary="false" singleSink="false">7888</address>
+       <address timeSlot="0" primary="false" singleSink="false">c1ce</address>
+       <address timeSlot="0" primary="false" singleSink="false">681c</address>
+       <address timeSlot="0" primary="false" singleSink="false">9d8d</address>
+       <address timeSlot="0" primary="false" singleSink="false">d4d5</address>
+       <address timeSlot="0" primary="false" singleSink="false">c7b0</address>
+      </dataPoint>
+      <dataPoint dpt="1464" pairingId="0101" matchCode="00000001" i="idp0004" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">9bdc</address>
+       <address timeSlot="0" primary="false" singleSink="false">ca9a</address>
+       <address timeSlot="0" primary="false" singleSink="false">ad2d</address>
+       <address timeSlot="0" primary="false" singleSink="false">e3be</address>
+       <address timeSlot="0" primary="false" singleSink="false">119</address>
+       <address timeSlot="0" primary="false" singleSink="false">350f</address>
+       <address timeSlot="0" primary="false" singleSink="false">98aa</address>
+      </dataPoint>
+     </inputs>
+     <outputs>
+      <dataPoint dpt="1465" pairingId="0125" defaultConnection="true" matchCode="00000002" i="odp0000" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">267e</address>
+      </dataPoint>
+      <dataPoint dpt="0501" pairingId="0126" defaultConnection="true" matchCode="00000002" i="odp0001" full="false">
+       <value>0.571429</value>
+       <address timeSlot="0" primary="true" singleSink="false">305</address>
+      </dataPoint>
+      <dataPoint dpt="0501" pairingId="0127" defaultConnection="true" matchCode="00000002" i="odp0002" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">b4a6</address>
+      </dataPoint>
+      <dataPoint dpt="0108" pairingId="0020" matchCode="00000001" i="odp0003" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">f771</address>
+      </dataPoint>
+      <dataPoint dpt="0107" pairingId="0021" matchCode="00000001" i="odp0004" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">ef21</address>
+      </dataPoint>
+      <dataPoint dpt="0501" pairingId="0023" matchCode="00000001" i="odp0005" full="false">
+       <value>100</value>
+       <address timeSlot="0" primary="true" singleSink="false">f5c1</address>
+      </dataPoint>
+      <dataPoint dpt="0501" pairingId="0024" matchCode="00000001" i="odp0006" full="false">
+       <value>100</value>
+       <address timeSlot="0" primary="true" singleSink="false">faa1</address>
+      </dataPoint>
+      <dataPoint dpt="1503" pairingId="0116" defaultConnection="true" matchCode="00000002" i="odp0007" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">78a3</address>
+      </dataPoint>
+      <dataPoint dpt="1464" pairingId="0106" defaultConnection="true" matchCode="00000002" i="odp0008" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">e02c</address>
+      </dataPoint>
+      <dataPoint dpt="0201" pairingId="0028" pairingOptional="true" matchCode="00000001" i="odp0009" full="false">
+       <value>0</value>
+       <address timeSlot="0" primary="true" singleSink="false">f0c1</address>
+      </dataPoint>
+     </outputs>
+     <parameters>
+      <parameter parameterId="01B3" dpt="1464" visible="true" writable="true" matchCode="FFFFFFFF" nameId="087E" name="Show group members in switching view" i="pm0000" optional="false">
+       <valueEnum>
+        <option isDefault="true" key="01" nameId="0107" name="Yes" />
+        <option isDefault="false" key="02" nameId="0106" name="No" />
+       </valueEnum>
+       <value>01</value>
+      </parameter>
+     </parameters>
+     <scenes />
+    </channel>
+   </channels>
+   <dicts />
+  </device>
+  <!-- Member linked on 0x0024. Without a room, so it is not added as a cover itself. -->
+  <device profile="0E20" individualAddress="01F1" buildNumber="00000000" interface="TP" deviceFlavor="00" shortSerialNumber="KQN" iconId="0034" maxAPDULength="38" compilerVersion="00000000" protocolVersion="0000" minConfigVersion="0000" softwareId="080E" softwareVersion="1.14" domainAddress="A035" deviceId="B001" isTp="true" nameId="FEFB" name="Blind actuator, 4gang, MDRC" serialNumber="ABB28BE23251" commissioningState="ready" consistencyTag="3700" copyId="fefb" progress="100">
+     <attribute name="displayName">Jalousieaktor 4-fach, REG [OG]</attribute>
+     <channels>
+      <channel maxScenes="10" channelId="050D" proxyGroup="00" isActive="true" mask="00000002" nameId="0050" persistentId="0001" i="ch0001" cid="ABB2050D">
+       <attribute name="displayName">Member with slats</attribute>
+       <attribute name="functionId">9</attribute>
+       <attribute name="selectedIcon">3</attribute>
+       <functions>
+        <function sensorMatchCode="00000000" accessLevel="Enduser" bestMatch="false" isDefault="true" fixed="false" preconfigured="false" functionId="0009" nameId="03DD" actuatorMatchCode="00000001" name="Shutter actuator" />
+        <function sensorMatchCode="00000000" accessLevel="Enduser" bestMatch="false" isDefault="false" fixed="false" preconfigured="false" functionId="0061" nameId="03EE" actuatorMatchCode="00000002" name="Blind actuator" />
+        <function sensorMatchCode="00000000" accessLevel="Enduser" bestMatch="false" isDefault="false" fixed="false" preconfigured="false" functionId="0062" nameId="03DE" actuatorMatchCode="00000004" name="Roof window actuator" />
+        <function sensorMatchCode="00000000" accessLevel="Enduser" bestMatch="false" isDefault="false" fixed="false" preconfigured="false" functionId="0063" nameId="03DF" actuatorMatchCode="00000008" name="Awning actuator" />
+       </functions>
+       <inputs>
+        <dataPoint dpt="0108" autoConnectRoom="false" pairingId="0020" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="0D" nameId="0015" name="Move Up/Down" i="idp0000" full="false">
+         <value>1</value>
+         <address timeSlot="0" primary="true" singleSink="false">73ae</address>
+         <address timeSlot="0" primary="false" singleSink="false">857</address>
+         <address timeSlot="0" primary="false" singleSink="false">fbd1</address>
+         <address timeSlot="0" primary="false" singleSink="false">f771</address>
+         <address timeSlot="0" primary="false" singleSink="false">1347</address>
+        </dataPoint>
+        <dataPoint dpt="0107" autoConnectRoom="false" pairingId="0021" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="0D" nameId="0016" name="Adjust Up/Down" i="idp0001" full="false">
+         <value>1</value>
+         <address timeSlot="0" primary="true" singleSink="false">df6a</address>
+         <address timeSlot="0" primary="false" singleSink="false">1dab</address>
+         <address timeSlot="0" primary="false" singleSink="false">fa91</address>
+         <address timeSlot="0" primary="false" singleSink="false">ef21</address>
+         <address timeSlot="0" primary="false" singleSink="false">2072</address>
+        </dataPoint>
+        <dataPoint dpt="0501" autoConnectRoom="false" pairingId="0023" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="0C" nameId="0018" name="Set Absolute Position Blinds" i="idp0002" full="false">
+         <value>0</value>
+         <address timeSlot="0" primary="true" singleSink="false">fcb1</address>
+         <address timeSlot="0" primary="false" singleSink="false">f5c1</address>
+        </dataPoint>
+        <dataPoint dpt="0501" autoConnectRoom="false" pairingId="0024" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="00000001" maxConnections="0C" nameId="0019" name="Set Absolute Position Slats" i="idp0003" full="false">
+         <value>100</value>
+         <address timeSlot="0" primary="true" singleSink="false">fbb1</address>
+         <address timeSlot="0" primary="false" singleSink="false">faa1</address>
+        </dataPoint>
+        <dataPoint dpt="0201" autoConnectRoom="false" pairingId="0028" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="05" nameId="01C6" name="Force-position blind" i="idp0004" full="false">
+         <value>0</value>
+         <address timeSlot="0" primary="true" singleSink="false">f091</address>
+         <address timeSlot="0" primary="false" singleSink="false">f0c1</address>
+        </dataPoint>
+        <dataPoint dpt="0105" autoConnectRoom="false" pairingId="0025" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="02" nameId="001A" name="Wind Alarm" i="idp0005" full="false">
+         <value>0</value>
+         <address timeSlot="0" primary="true" singleSink="false">5e05</address>
+        </dataPoint>
+        <dataPoint dpt="0105" autoConnectRoom="false" pairingId="0027" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="02" nameId="001C" name="Rain Alarm" i="idp0006" full="false">
+         <value>0</value>
+        </dataPoint>
+        <dataPoint dpt="0105" autoConnectRoom="false" pairingId="0026" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="02" nameId="001B" name="Frost Alarm" i="idp0007" full="false">
+         <value>0</value>
+        </dataPoint>
+        <dataPoint dpt="1201" autoConnectRoom="false" pairingId="0004" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="01" nameId="000E" name="Scene Control" i="idp0008" full="false">
+         <value>0</value>
+        </dataPoint>
+        <dataPoint dpt="0113" autoConnectRoom="false" pairingId="0035" defaultConnection="false" pairingOptional="false" autoConnectFloor="false" autoConnectHouse="false" matchCode="00000003" maxConnections="01" nameId="012E" name="Window/Door" i="idp0009" full="false">
+         <value>0</value>
+        </dataPoint>
+       </inputs>
+       <outputs>
+        <dataPoint dpt="1465" autoConnectRoom="false" pairingId="0120" defaultConnection="true" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="01" nameId="001D" name="Info Move Up/Down" i="odp0000" full="false">
+         <value>0</value>
+         <address timeSlot="0" primary="true" singleSink="false">d94d</address>
+        </dataPoint>
+        <dataPoint dpt="0501" autoConnectRoom="false" pairingId="0121" defaultConnection="true" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="01" nameId="001E" name="Current Absolute Position Blinds Percentage" i="odp0001" full="false">
+         <value>0</value>
+         <address timeSlot="0" primary="true" singleSink="false">2a2</address>
+        </dataPoint>
+        <dataPoint dpt="0501" autoConnectRoom="false" pairingId="0122" defaultConnection="true" autoConnectFloor="false" autoConnectHouse="false" matchCode="00000001" maxConnections="01" nameId="001F" name="Current Absolute Position Slats Percentage" i="odp0002" full="false">
+         <value>0</value>
+         <address timeSlot="0" primary="true" singleSink="false">242</address>
+        </dataPoint>
+        <dataPoint dpt="1503" autoConnectRoom="false" pairingId="0111" defaultConnection="true" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="01" nameId="0014" name="Info Error" i="odp0003" full="false">
+         <value>0</value>
+         <address timeSlot="0" primary="true" singleSink="false">2e09</address>
+        </dataPoint>
+        <dataPoint dpt="1464" autoConnectRoom="false" pairingId="0101" defaultConnection="true" autoConnectFloor="false" autoConnectHouse="false" matchCode="0000000F" maxConnections="01" nameId="0204" name="Force-position info" i="odp0004" full="false">
+         <value>0</value>
+         <address timeSlot="0" primary="true" singleSink="false">9bdc</address>
+        </dataPoint>
+       </outputs>
+       <scenes>
+        <scene active="false" sceneNumber="3f" i="sc0000">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0001">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0002">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0003">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0004">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0005">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0006">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0007">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0008">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc0009">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc000A">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc000B">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc000C">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc000D">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc000E">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+        <scene active="false" sceneNumber="3f" i="sc000F">
+         <storedDataPoint pairingId="121">
+          <value>100</value>
+         </storedDataPoint>
+         <storedDataPoint pairingId="122">
+          <value>100</value>
+         </storedDataPoint>
+        </scene>
+       </scenes>
+      </channel>
+     </channels>
+     <dicts />
+    </device>
+ </devices>
+</project>
