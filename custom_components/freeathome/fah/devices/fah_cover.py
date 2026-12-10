@@ -31,6 +31,16 @@ FORCE_POSITION_STATES = {
         "3": "closed",
         }
 
+# PID_INFO_MOVE_UP_DOWN (0x0120): distinguishes the last end/stop direction (up/down)
+# from an ongoing movement (opening/closing). Exposed so that lost position telegrams
+# (0x0121) can be detected, e.g. after many covers moved at once.
+MOVE_STATES = {
+        "0": "up",
+        "1": "down",
+        "2": "opening",
+        "3": "closing",
+        }
+
 LOG = logging.getLogger(__name__)
 
 class FahCover(FahDevice):
@@ -106,6 +116,10 @@ class FahCover(FahDevice):
         """Return forced cover position."""
         if self.supports_forced_position():
             return FORCE_POSITION_STATES.get(self.forced_position)
+
+    def get_move_state(self):
+        """Return decoded PID_INFO_MOVE_UP_DOWN state (up/down/opening/closing)."""
+        return MOVE_STATES.get(self.state)
 
     async def set_cover_position(self, position):
         """ Set the cover position  """
