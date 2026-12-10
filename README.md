@@ -180,6 +180,36 @@ above, but do not get this sensor because they have no upper/lower rocker pair.
 Home Assistant translates these states for display. The `dim_stop` event emitted
 on release returns a held status to `not_pressed`.
 
+### Cover move state
+
+Covers expose the raw movement state of the actuator (`PID_INFO_MOVE_UP_DOWN`,
+`0x0120`) as the `move_state` attribute, next to `forced_position`.
+
+| Value     | Meaning                                   |
+|-----------|-------------------------------------------|
+| `up`      | Last movement ended in the up direction   |
+| `down`    | Last movement ended in the down direction |
+| `opening` | Cover is moving up                        |
+| `closing` | Cover is moving down                      |
+
+The cover state itself is still derived from the position. The attribute lets
+automations detect a lost position update, for example after many covers moved
+at once: `move_state: down` together with `current_position: 100`, or
+`move_state: up` together with `current_position: 0`.
+
+### Refreshing device states
+
+The `freeathome.refresh` action reads the current state of all devices from the
+SysAP (`RemoteInterface.getAll`) over the existing connection and updates the
+entities. Unlike reloading the integration, the entities do not become
+`unavailable`. Stateless channels (buttons, motion detectors) are skipped, so no
+events are replayed. The action can return `{"refreshed": true}` as response
+data; `false` means at least one SysAP could not be refreshed.
+
+```yaml
+action: freeathome.refresh
+```
+
 
 ## Debugging
 

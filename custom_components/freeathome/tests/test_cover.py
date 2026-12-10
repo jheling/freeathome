@@ -88,23 +88,39 @@ class TestCover:
         await client.update_devices(load_fixture("1013_update_closing.xml"))
         assert cover.is_cover_opening() == False
         assert cover.is_cover_closing() == True
+        assert cover.get_move_state() == "closing"
 
         await client.update_devices(load_fixture("1013_update_closed.xml"))
         assert cover.is_cover_opening() == False
         assert cover.is_cover_closing() == False
         assert cover.is_cover_closed() == True
+        assert cover.get_move_state() == "down"
         # TODO: This should return 100, reverse values in component
         assert cover.position == "0"
 
         await client.update_devices(load_fixture("1013_update_opening.xml"))
         assert cover.is_cover_opening() == True
         assert cover.is_cover_closing() == False
+        assert cover.get_move_state() == "opening"
 
         await client.update_devices(load_fixture("1013_update_open.xml"))
         assert cover.is_cover_opening() == False
         assert cover.is_cover_closing() == False
         assert cover.is_cover_closed() == False
+        assert cover.get_move_state() == "up"
         # TODO: This should return 64, reverse values in component
+        assert cover.position == "36"
+
+        # refresh_devices() applies the getAll XML to covers without a reconnect
+        client.get_config = AsyncMock(return_value=load_fixture("1013_update_closed.xml"))
+        assert await client.refresh_devices() is True
+        client.get_config.assert_awaited_once_with(timeout=45)
+        assert cover.get_move_state() == "down"
+        assert cover.is_cover_closed() == True
+
+        # Restore the previous state for the remaining steps
+        await client.update_devices(load_fixture("1013_update_open.xml"))
+        assert cover.get_move_state() == "up"
         assert cover.position == "36"
 
         await client.update_devices(load_fixture("1013_update_force_opening.xml"))
@@ -259,23 +275,39 @@ class TestShutter:
         await client.update_devices(load_fixture("1013_update_closing.xml"))
         assert cover.is_cover_opening() == False
         assert cover.is_cover_closing() == True
+        assert cover.get_move_state() == "closing"
 
         await client.update_devices(load_fixture("1013_update_closed.xml"))
         assert cover.is_cover_opening() == False
         assert cover.is_cover_closing() == False
         assert cover.is_cover_closed() == True
+        assert cover.get_move_state() == "down"
         # TODO: This should return 100, reverse values in component
         assert cover.position == "0"
 
         await client.update_devices(load_fixture("1013_update_opening.xml"))
         assert cover.is_cover_opening() == True
         assert cover.is_cover_closing() == False
+        assert cover.get_move_state() == "opening"
 
         await client.update_devices(load_fixture("1013_update_open.xml"))
         assert cover.is_cover_opening() == False
         assert cover.is_cover_closing() == False
         assert cover.is_cover_closed() == False
+        assert cover.get_move_state() == "up"
         # TODO: This should return 64, reverse values in component
+        assert cover.position == "36"
+
+        # refresh_devices() applies the getAll XML to covers without a reconnect
+        client.get_config = AsyncMock(return_value=load_fixture("1013_update_closed.xml"))
+        assert await client.refresh_devices() is True
+        client.get_config.assert_awaited_once_with(timeout=45)
+        assert cover.get_move_state() == "down"
+        assert cover.is_cover_closed() == True
+
+        # Restore the previous state for the remaining steps
+        await client.update_devices(load_fixture("1013_update_open.xml"))
+        assert cover.get_move_state() == "up"
         assert cover.position == "36"
 
         await client.update_devices(load_fixture("1013_update_tilt_open.xml"))

@@ -71,6 +71,29 @@ class TestBinarySensors:
         assert sensor.state == "0"
 
 
+    async def test_refresh_skips_binary_sensors(self, _):
+        """refresh_devices() must not replay stateless sensor events or call update handlers."""
+        client = get_client()
+        await client.find_devices(True)
+
+        sensor = next((el for el in client.get_devices("binary_sensor") if el.lookup_key == "ABB700D12345/ch0000"))
+        assert sensor.state == "1"
+
+        handler_calls = []
+        client._update_handlers.append(handler_calls.append)
+
+        with patch.object(client, "get_config", AsyncMock(return_value=load_fixture("100C_update_sensor.xml"))):
+            assert await client.refresh_devices() is True
+
+        assert sensor.state == "1"
+        assert handler_calls == []
+
+        # A regular push update is still applied and reported to update handlers
+        await client.update_devices(load_fixture("100C_update_sensor.xml"))
+        assert sensor.state == "0"
+        assert len(handler_calls) == 1
+
+
     async def test_sensor_no_room_name(self, _):
         client = get_client()
         await client.find_devices(False)
@@ -548,14 +571,14 @@ class TestBinarySensorEvents:
                 None, {}, "ABB700D12345", "ch0000", function_id,
                 "Sensor/Dimmaktor 1/1-fach", datapoints)
 
-    @pytest.mark.parametrize("function_id", (0x0001, 0x0031, 0x1010, 0x1012))
+    @pytest.mark.parametrize("function_id", (0x0001, 0x0031, 0x1010, 0x1012, 0x1017))
     async def test_verified_dimming_functions_are_detected(self, function_id):
         sensor = self.make_sensor(
                 {PID_RELATIVE_SET_VALUE: "odp0003"}, function_id)
 
         assert sensor.supports_dimming_status()
 
-    @pytest.mark.parametrize("function_id", (0x0000, 0x1018, 0x101A))
+    @pytest.mark.parametrize("function_id", (0x0000, 0x1018, 0x101A, 0x101F))
     async def test_non_rocker_relative_datapoint_has_no_four_state_sensor(
             self, function_id):
         sensor = self.make_sensor(

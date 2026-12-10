@@ -47,13 +47,16 @@ from .devices.fah_thermostat import FahThermostat
 from .devices.fah_light_scene import FahLightScene
 from .devices.fah_light_group import FahLightGroup
 from .devices.fah_cover import FahCover
+from .devices.fah_cover_group import FahCoverGroup
 from .devices.fah_sensor import FahSensor
 from .devices.fah_lock import FahLock
 
 from .const import (
     NAME_IDS_TO_BINARY_SENSOR_SUFFIX,
     FUNCTION_IDS_AIR_QUALITY_SENSOR,
-    FUNCTION_IDS_WEATHER_STATION
+    FUNCTION_IDS_WEATHER_STATION,
+    PID_SET_ABSOLUTE_POSITION_SLATS,
+    PID_SYSAP_INFO_ABSOLUTE_POSITION_SLATS,
     )
 from .sysap_messages import new_messages
 
@@ -209,6 +212,18 @@ def get_datapoint_by_pairing_id(xmlnode, type, pairing_id):
             return datapoint.get('i')
 
     return None
+
+
+def get_addresses(xmlnode, type, pairing_id):
+    """Returns the addresses of all datapoints of a type with this pairing id below xmlnode."""
+    addresses = set()
+    for datapoints in xmlnode.iter(type):
+        for datapoint in datapoints.findall('dataPoint'):
+            datapoint_pairing_id = datapoint.get('pairingId')
+            if datapoint_pairing_id and int(datapoint_pairing_id, 16) == pairing_id:
+                addresses.update(address.text for address in datapoint.findall('address'))
+
+    return addresses
 
 
 def get_parameter_by_parameter_id(xmlnode, type, parameter_id):
@@ -580,11 +595,12 @@ class Client(slixmpp.ClientXMPP):
         if args:
             await self.update_devices(args[0])
 
-    async def update_devices(self, xml, initializing=False):
+    async def update_devices(self, xml, initializing=False, refresh=False):
         """Parse received update XML and update devices."""
-        # Notify update handlers
-        for handler in self._update_handlers:
-            handler(xml)
+        # Notify update handlers only for push updates, not full-XML state refreshes.
+        if not refresh:
+            for handler in self._update_handlers:
+                handler(xml)
 
         # Ugly hack: Some SysAPs seem to return invalid XML, i.e. duplicate name attributes
         # Strip them altogether.
@@ -653,6 +669,11 @@ class Client(slixmpp.ClientXMPP):
 
                             if lookup_key in self.monitored_datapoints and value is not None:
                                 monitoring_device = self.monitored_datapoints[lookup_key]
+                                # During a state refresh (getAll), skip stateless buttons/sensors so
+                                # no events are replayed and the 840 s cyclic-repeat timer of motion
+                                # detectors is left untouched.
+                                if refresh and isinstance(monitoring_device, FahBinarySensor):
+                                    continue
                                 LOG.debug("%s %s: received datapoint %s = %s", monitoring_device.__class__.__name__, monitoring_device.name, lookup_key, value.text)
                                 if isinstance(monitoring_device, FahBinarySensor):
                                     monitoring_device.update_datapoint(datapoint_id, value.text, initializing=initializing)
@@ -766,10 +787,10 @@ class Client(slixmpp.ClientXMPP):
         return device
 
 
-    async def get_config(self, pretty=False):
+    async def get_config(self, pretty=False, timeout=None):
         """Get config file via getAll RPC"""
         pretty_value = 1 if pretty else 0
-        my_iq = await self.send_rpc_iq('RemoteInterface.getAll', 'de', 2, pretty_value, 0)
+        my_iq = await self.send_rpc_iq('RemoteInterface.getAll', 'de', 2, pretty_value, 0, timeout=timeout)
         my_iq.enable('rpc_query')
 
         if my_iq['rpc_query']['method_response']['fault'] is not None:
@@ -779,6 +800,15 @@ class Client(slixmpp.ClientXMPP):
 
         args = xml2py(my_iq['rpc_query']['method_response']['params'])
         return args[0]
+
+    async def refresh_devices(self, timeout=45):
+        """Fetch current SysAP XML via getAll and refresh non-event devices."""
+        config = await self.get_config(timeout=timeout)
+        if config is None:
+            return False
+
+        await self.update_devices(config, initializing=True, refresh=True)
+        return True
 
     async def get_all_xml(self):
         config = await self.get_config()
@@ -812,6 +842,10 @@ class Client(slixmpp.ClientXMPP):
 
             # Now look for the devices
             devices = root.find('devices')
+
+            # A blind group has the slat datapoints whatever its members are.
+            # Members with slats listen on the address of the group's slat output.
+            slat_addresses = get_addresses(devices, 'inputs', PID_SET_ABSOLUTE_POSITION_SLATS)
 
             for device in devices.findall('device'):
                 device_serialnumber = device.get('serialNumber')
@@ -934,8 +968,10 @@ class Client(slixmpp.ClientXMPP):
                     LOG.info('Encountered serialnumber %s, channel_id %s, function ID %s', device_serialnumber, channel_id, function_id)
                     LOG.debug(get_all_datapoints_as_str(channel))
 
+                    entity_created = False
+
                     # Ask all classes if the current function ID should be handled
-                    for fah_class in [FahLight, FahSwitch, FahTrigger, FahCover, FahBinarySensor, FahThermostat, FahLightScene, FahLightGroup, FahSensor, FahLock]:
+                    for fah_class in [FahLight, FahSwitch, FahTrigger, FahCover, FahCoverGroup, FahBinarySensor, FahThermostat, FahLightScene, FahLightGroup, FahSensor, FahLock]:
                         # Add position suffix to name, e.g. 'LT' for left, top
                         position_suffix = NAME_IDS_TO_BINARY_SENSOR_SUFFIX.get(channel_name_id, '')
 
@@ -952,6 +988,12 @@ class Client(slixmpp.ClientXMPP):
                         if pairing_ids is not None:
                             datapoints = get_datapoints_by_pairing_ids(channel, pairing_ids)
 
+                            # Only offer tilt for a blind group if a member has slats
+                            if fah_class is FahCoverGroup and \
+                                    not get_addresses(channel, 'outputs', PID_SET_ABSOLUTE_POSITION_SLATS) & slat_addresses:
+                                datapoints.pop(PID_SET_ABSOLUTE_POSITION_SLATS, None)
+                                datapoints.pop(PID_SYSAP_INFO_ABSOLUTE_POSITION_SLATS, None)
+
                             # Create an empty for all non thermostat devices
                             parameters = {}
 
@@ -963,6 +1005,7 @@ class Client(slixmpp.ClientXMPP):
                             # There is at least one matching datapoint for requested pairing IDs, so
                             # add the device
                             if not all(value is None for value in datapoints.values()):
+                                entity_created = True
                                 if function_id in FUNCTION_IDS_AIR_QUALITY_SENSOR:
                                     self.add_devices_for_all_datapoints(fah_class, channel, channel_id, display_name + position_suffix + room_suffix, device_info, device_serialnumber, datapoints=datapoints, parameters = parameters, function_id=function_id)
                                 elif function_id in FUNCTION_IDS_WEATHER_STATION:    
@@ -977,6 +1020,9 @@ class Client(slixmpp.ClientXMPP):
                                         
                                 else:
                                     self.add_device(fah_class, channel, channel_id, display_name + position_suffix + room_suffix, device_info, device_serialnumber, datapoints=datapoints, parameters = parameters, function_id=function_id)
+
+                    if not entity_created:
+                        LOG.debug('No entity for serialnumber %s, channel_id %s, function ID %s', device_serialnumber, channel_id, function_id)
 
             # Update all devices with initial state
             await self.update_devices(config, initializing=True)
@@ -1156,3 +1202,9 @@ class FreeAtHomeSysApp(object):
             await self.xmpp.find_devices(self._use_room_names, self._switch_as_x)
         except IqError as error:
             raise error
+
+    async def refresh_devices(self, timeout=45):
+        """Refresh device states from SysAP without reconnecting."""
+        if self.xmpp is None:
+            return False
+        return await self.xmpp.refresh_devices(timeout=timeout)
