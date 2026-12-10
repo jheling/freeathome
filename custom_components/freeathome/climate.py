@@ -12,6 +12,18 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
+# Home Assistant 2026.11 renamed the temperature properties of climate
+# entities to native_*. The old names stop working in 2027.11. Older releases
+# only know the old names, see the aliases at the end of FreeAtHomeThermostat.
+_HAS_NATIVE_TEMPERATURES = hasattr(ClimateEntity, "native_current_temperature")
+
+
+def _to_float(value):
+    """Return value as float, or None while the SysAP has not sent it yet."""
+    if value is None:
+        return None
+    return float(value)
+
 async def async_setup_entry(hass, config_entry, async_add_devices, discovery_info=None):
     """ thermostat specific code."""
     _LOGGER.info('FreeAtHome setup thermostat')
@@ -102,31 +114,29 @@ class FreeAtHomeThermostat(ClimateEntity):
         return False
 
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         """Return the current temperature."""
-        return float(self.thermostat_device.current_temperature)
+        return _to_float(self.thermostat_device.current_temperature)
 
     @property
     def temperature_correction(self):
         """Return the current temperature_correction."""
-        if self.thermostat_device.temperature_correction is None:
-            return None
-        return float(self.thermostat_device.temperature_correction)
+        return _to_float(self.thermostat_device.temperature_correction)
 
     @property
     def current_actuator(self):
         """Return the current heating actuator state."""
-        return float(self.thermostat_device.current_actuator)
+        return _to_float(self.thermostat_device.current_actuator)
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self):
         """Return the temperature we try to reach."""
         if self.hvac_mode == HVACMode.OFF:
             return None
-        return float(self.thermostat_device.target_temperature)
+        return _to_float(self.thermostat_device.target_temperature)
 
     @property
-    def temperature_unit(self):
+    def native_temperature_unit(self):
         """Return the unit of measurement used by the platform."""
         return UnitOfTemperature.CELSIUS
 
@@ -217,3 +227,9 @@ class FreeAtHomeThermostat(ClimateEntity):
     async def async_turn_on(self) -> None:
         await self.async_set_hvac_mode(HVACMode.HEAT_COOL)
 
+    if not _HAS_NATIVE_TEMPERATURES:
+        # Before Home Assistant 2026.11. Defining the old names on newer
+        # releases would bring the deprecation warnings back.
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
+        temperature_unit = native_temperature_unit
