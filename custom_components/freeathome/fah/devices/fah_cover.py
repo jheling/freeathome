@@ -41,6 +41,19 @@ MOVE_STATES = {
         "3": "closing",
         }
 
+# Raw move states of a cover in motion, and the end position of each direction
+END_POSITIONS = {
+        "2": 100,
+        "3": 0,
+        }
+
+# The actuator sends "stopped" (0x0120) and the new position (0x0121) as two
+# datapoints, and the position often arrives later. Until then the old position
+# is still set, and the cover would briefly report the opposite end state. So the
+# movement is reported until the position is there, but at most this many seconds,
+# because a position telegram can get lost.
+POSITION_TIMEOUT = 5
+
 LOG = logging.getLogger(__name__)
 
 class FahCover(FahDevice):
@@ -52,6 +65,13 @@ class FahCover(FahDevice):
     position = None
     tilt_position = None
     forced_position = None
+
+    # Set while the cover has stopped but its new position is still missing
+    _held_state = None
+    _hold_task = None
+    # What the current update contained, evaluated in after_update()
+    _stopped_from = None
+    _position_received = False
 
     def pairing_ids(function_id=None):
         if function_id in FUNCTION_IDS_BLIND_ACTUATOR or \
@@ -96,11 +116,11 @@ class FahCover(FahDevice):
 
     def is_cover_opening(self):
         """ Return is the cover is opening   """
-        return self.state == '2'
+        return (self._held_state or self.state) == '2'
 
     def is_cover_closing(self):
         """ Return if the cover is closing   """
-        return self.state == '3'
+        return (self._held_state or self.state) == '3'
 
     def get_cover_position(self):
         """ Return the cover position """
@@ -185,14 +205,54 @@ class FahCover(FahDevice):
         else:
             return None
 
+    def _set_state(self, value):
+        """Store the raw move state, and remember a stop until after_update()."""
+        if self.state in END_POSITIONS and value not in END_POSITIONS:
+            self._stopped_from = self.state
+        self.state = value
+
+    def _set_position(self, value):
+        """Store the position, converted to the Home Assistant direction."""
+        self.position = str(abs(100 - int(float(value))))
+        self._position_received = True
+
+    def _release_hold(self):
+        """Report the actual state again."""
+        self._held_state = None
+        if self._hold_task is not None:
+            self._hold_task.cancel()
+            self._hold_task = None
+
+    async def _release_hold_after_timeout(self):
+        """Stop waiting for a position that never arrived."""
+        await asyncio.sleep(POSITION_TIMEOUT)
+        LOG.debug("cover device %s (%s) no position received after stop", self.name, self.lookup_key)
+        self._hold_task = None
+        self._held_state = None
+        await super().after_update()
+
+    async def after_update(self):
+        """Hold the movement if the cover stopped without a new position."""
+        if self._position_received or self.state in END_POSITIONS:
+            self._release_hold()
+        elif self._stopped_from is not None and self.supports_position() and \
+                self.position is not None and int(self.position) != END_POSITIONS[self._stopped_from]:
+            self._release_hold()
+            self._held_state = self._stopped_from
+            self._hold_task = asyncio.create_task(self._release_hold_after_timeout())
+
+        self._stopped_from = None
+        self._position_received = False
+        await super().after_update()
+
     def update_datapoint(self, dp, value):
         """Receive updated datapoint."""
         if self._datapoints.get(PID_INFO_MOVE_UP_DOWN) == dp:
-            self.state = value
+            self._set_state(value)
             LOG.info("cover device %s (%s) dp %s state %s", self.name, self.lookup_key, dp, self.state)
 
         elif self._datapoints.get(PID_CURRENT_ABSOLUTE_POSITION_BLINDS_PERCENTAGE) == dp:
-            self.position = str(abs(100 - int(float(value))))
+            self._set_position(value)
             LOG.info("cover device %s (%s) dp %s position %s", self.name, self.lookup_key, dp, value)
 
         elif self._datapoints.get(PID_CURRENT_ABSOLUTE_POSITION_SLATS_PERCENTAGE) == dp:

@@ -1,6 +1,7 @@
 import pytest
 pytestmark = pytest.mark.asyncio
 
+import asyncio
 import os
 import logging
 from async_mock import call, patch, AsyncMock
@@ -333,3 +334,80 @@ class TestShutter:
         assert cover.get_forced_cover_position() == "none"
 
 
+def cover_update(**datapoints):
+    """Build an update that contains only the given output datapoints."""
+    values = "".join(
+        f'<dataPoint i="{dp}"><value>{value}</value></dataPoint>' for dp, value in datapoints.items())
+    return ('<project><devices><device serialNumber="ABB700D12345"><channels><channel i="ch0003">'
+            f'<outputs>{values}</outputs></channel></channels></device></devices></project>')
+
+
+@patch("fah.pfreeathome.Client.get_config", return_value=load_fixture("1013_blind_sensor_actuator_1gang.xml"))
+class TestCoverEndState:
+    """The stop (odp0000) and the new position (odp0001) arrive separately, see issue 279."""
+
+    async def get_cover(self, position):
+        """Return a stopped cover and the list of states it reports from now on."""
+        client = get_client()
+        await client.find_devices(True)
+        cover = next(iter(client.get_devices("cover")))
+        await client.update_devices(cover_update(odp0000="0", odp0001=position))
+        reported = []
+
+        async def report(device):
+            if device.is_cover_opening():
+                reported.append("opening")
+            elif device.is_cover_closing():
+                reported.append("closing")
+            else:
+                reported.append("closed" if device.is_cover_closed() else "open")
+
+        cover.register_device_updated_cb(report)
+        return client, cover, reported
+
+    # free@home counts the other way round: 100 is closed, 0 is open
+    @pytest.mark.parametrize("start, moving, stopped, end, expected", [
+        ("100", "2", "0", "0", ["opening", "opening", "open"]),
+        ("0", "3", "1", "100", ["closing", "closing", "closed"]),
+        ("50", "3", "1", "100", ["closing", "closing", "closed"]),
+        ("100", "2", "0", "60", ["opening", "opening", "open"]),
+    ])
+    async def test_stop_before_position(self, _, start, moving, stopped, end, expected):
+        client, cover, reported = await self.get_cover(start)
+        await client.update_devices(cover_update(odp0000=moving))
+        await client.update_devices(cover_update(odp0000=stopped))
+        # The raw state is not held back
+        assert cover.get_move_state() == {"0": "up", "1": "down"}[stopped]
+        await client.update_devices(cover_update(odp0001=end))
+        assert reported == expected
+        assert cover._hold_task is None
+
+    async def test_position_with_or_before_stop(self, _):
+        client, cover, reported = await self.get_cover("100")
+        await client.update_devices(cover_update(odp0000="2"))
+        await client.update_devices(cover_update(odp0001="60", odp0000="0"))
+        await client.update_devices(cover_update(odp0000="3"))
+        await client.update_devices(cover_update(odp0001="100"))
+        await client.update_devices(cover_update(odp0000="1"))
+        assert reported == ["opening", "open", "closing", "closing", "closed"]
+        assert cover._hold_task is None
+
+    async def test_lost_position(self, _):
+        client, cover, reported = await self.get_cover("0")
+        with patch("fah.devices.fah_cover.POSITION_TIMEOUT", 0.01):
+            await client.update_devices(cover_update(odp0000="3"))
+            await client.update_devices(cover_update(odp0000="1"))
+            await asyncio.sleep(0.05)
+        assert reported == ["closing", "closing", "open"]
+        assert cover._hold_task is None
+
+    async def test_new_movement_while_waiting(self, _):
+        client, cover, reported = await self.get_cover("0")
+        with patch("fah.devices.fah_cover.POSITION_TIMEOUT", 0.01):
+            await client.update_devices(cover_update(odp0000="3"))
+            await client.update_devices(cover_update(odp0000="1"))
+            await client.update_devices(cover_update(odp0000="2"))
+            await asyncio.sleep(0.05)
+        # The timeout of the first movement must not report anything any more
+        assert reported == ["closing", "closing", "opening"]
+        assert cover._hold_task is None

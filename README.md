@@ -192,7 +192,9 @@ Covers expose the raw movement state of the actuator (`PID_INFO_MOVE_UP_DOWN`,
 | `opening` | Cover is moving up                        |
 | `closing` | Cover is moving down                      |
 
-The cover state itself is still derived from the position. The attribute lets
+The cover state itself is still derived from the position. After a stop it stays
+`opening` or `closing` until the new position arrives, for at most 5 seconds.
+`move_state` changes immediately. The attribute lets
 automations detect a lost position update, for example after many covers moved
 at once: `move_state: down` together with `current_position: 100`, or
 `move_state: up` together with `current_position: 0`.
