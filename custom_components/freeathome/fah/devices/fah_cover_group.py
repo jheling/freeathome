@@ -43,11 +43,11 @@ class FahCoverGroup(FahCover):
     def update_datapoint(self, dp, value):
         """Receive updated datapoint."""
         if self._datapoints.get(PID_SYSAP_INFO_MOVE_UP_DOWN) == dp:
-            self.state = value
+            self._set_state(value)
             LOG.info("cover group %s (%s) dp %s state %s", self.name, self.lookup_key, dp, self.state)
 
         elif self._datapoints.get(PID_SYSAP_INFO_ABSOLUTE_POSITION_BLINDS) == dp:
-            self.position = str(abs(100 - int(float(value))))
+            self._set_position(value)
             LOG.info("cover group %s (%s) dp %s position %s", self.name, self.lookup_key, dp, value)
 
         elif self._datapoints.get(PID_SYSAP_INFO_ABSOLUTE_POSITION_SLATS) == dp:

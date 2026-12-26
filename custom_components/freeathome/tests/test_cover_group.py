@@ -107,6 +107,30 @@ class TestCoverGroup:
         await client.update_devices(group_update("odp0000", "2"))
         assert group.is_cover_opening() == True
 
+    async def test_stop_before_position(self, _):
+        """The last average position can arrive after the stop, see issue 279."""
+        client = get_client()
+        await client.find_devices(False)
+        group = client.get_devices("cover")[0]
+        reported = []
+
+        async def report(device):
+            if device.is_cover_opening():
+                reported.append("opening")
+            elif device.is_cover_closing():
+                reported.append("closing")
+            else:
+                reported.append("closed" if device.is_cover_closed() else "open")
+
+        group.register_device_updated_cb(report)
+        await client.update_devices(group_update("odp0000", "3"))
+        await client.update_devices(group_update("odp0001", "57"))
+        await client.update_devices(group_update("odp0000", "1"))
+        assert group.get_move_state() == "down"
+        await client.update_devices(group_update("odp0001", "100"))
+        assert reported == ["closing", "closing", "closing", "closed"]
+        assert group._hold_task is None
+
 
 @patch("fah.pfreeathome.Client.get_config", return_value=load_fixture("4001_roller_shutter_group.xml"))
 class TestRollerShutterGroup:
