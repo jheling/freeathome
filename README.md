@@ -197,6 +197,29 @@ automations detect a lost position update, for example after many covers moved
 at once: `move_state: down` together with `current_position: 100`, or
 `move_state: up` together with `current_position: 0`.
 
+### Smooth dimming
+
+The `freeathome.light_start_dimming` action lets a dimming actuator dim by
+itself, the same way it does while a free@home wall switch is held down.
+`freeathome.light_stop_dimming` stops the movement. This is much smoother than
+sending a series of `light.turn_on` actions with a changing brightness. It is
+available for dimming actuators, not for light groups.
+
+```yaml
+action: freeathome.light_start_dimming
+target:
+  entity_id: light.dining_table
+data:
+  direction: up       # or down
+  max_duration: 10    # optional, stops by itself after this many seconds
+```
+
+```yaml
+action: freeathome.light_stop_dimming
+target:
+  entity_id: light.dining_table
+```
+
 ### Refreshing device states
 
 The `freeathome.refresh` action reads the current state of all devices from the

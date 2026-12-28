@@ -11,6 +11,7 @@ from ..const import (
     FUNCTION_IDS_COLOR_TEMP_ACTUATOR,
     PID_SWITCH_ON_OFF,
     PID_ABSOLUTE_SET_VALUE,
+    PID_RELATIVE_SET_VALUE,
     PID_INFO_ON_OFF,
     PID_INFO_ACTUAL_DIMMING_VALUE,
     PID_COLOR_TEMPERATURE,
@@ -26,6 +27,12 @@ from ..const import (
     )
 
 LOG = logging.getLogger(__name__)
+
+# Relative Set Value (KNX DPT 3.007): bit 3 is the direction, bits 0-2 the step.
+# Step 1 is the full range, step 0 stops a running dimming movement.
+RELATIVE_DIMMING_UP = '9'
+RELATIVE_DIMMING_DOWN = '1'
+RELATIVE_DIMMING_STOP = '0'
 
 class FahLight(FahDevice):
     """ Free@Home light object   """
@@ -83,6 +90,7 @@ class FahLight(FahDevice):
                     "inputs": [
                         PID_SWITCH_ON_OFF,
                         PID_ABSOLUTE_SET_VALUE,
+                        PID_RELATIVE_SET_VALUE,
                         ],
                     "outputs": [
                         PID_INFO_ON_OFF,
@@ -142,6 +150,18 @@ class FahLight(FahDevice):
         if self.state == True:
             await self.client.set_datapoint(self.serialnumber, self.channel_id, self._datapoints[PID_SWITCH_ON_OFF], '0')
             self.state = False
+
+    async def start_dimming(self, up):
+        """ Let the actuator dim up or down until it is stopped or at its limit """
+        await self._set_relative_value(RELATIVE_DIMMING_UP if up else RELATIVE_DIMMING_DOWN)
+
+    async def stop_dimming(self):
+        """ Stop a running dimming movement """
+        await self._set_relative_value(RELATIVE_DIMMING_STOP)
+
+    async def _set_relative_value(self, value):
+        if self.supports_relative_dimming():
+            await self.client.set_datapoint(self.serialnumber, self.channel_id, self._datapoints[PID_RELATIVE_SET_VALUE], value)
 
     def set_brightness(self, brightness):
         """ Set the brightness of the light 0 - 100% """
@@ -254,6 +274,10 @@ class FahLight(FahDevice):
     def is_dimmer(self):
         """Return true if device is a dimmer"""
         return PID_ABSOLUTE_SET_VALUE in self._datapoints
+
+    def supports_relative_dimming(self):
+        """Return true if the actuator can dim by itself until it is stopped"""
+        return PID_RELATIVE_SET_VALUE in self._datapoints
     
     def is_color_temp(self):
         return PID_COLOR_TEMPERATURE in self._datapoints
@@ -282,6 +306,10 @@ class FahLight(FahDevice):
                 LOG.info("light device %s (%s) dp %s rgb color %s", self.name, self.lookup_key, dp, value)
             else:
                 LOG.warning("light device %s (%s) dp %s unknown rgb format: %s", self.name, self.lookup_key, dp, value)
+
+        elif PID_RELATIVE_SET_VALUE in self._datapoints and self._datapoints[PID_RELATIVE_SET_VALUE] == dp:
+            # Only a command, the resulting brightness arrives separately
+            LOG.debug("light device %s (%s) dp %s relative dimming %s", self.name, self.lookup_key, dp, value)
 
         else:
             LOG.info("light device %s (%s) unknown dp %s value %s", self.name, self.lookup_key, dp, value)

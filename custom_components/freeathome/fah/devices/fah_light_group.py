@@ -71,6 +71,9 @@ class FahLightGroup(FahDevice):
         """Return true if device is a dimmer"""
         return PID_ABSOLUTE_SET_VALUE in self._datapoints
 
+    def supports_relative_dimming(self):
+        return False
+
     def is_color_temp(self):
         return False
 

@@ -1,5 +1,6 @@
 """ Support for Free@Home lights dimmers """
 import logging
+import voluptuous as vol
 
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
@@ -8,10 +9,20 @@ from homeassistant.components.light import (
     ColorMode,
     LightEntity,
 )
+from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_platform
+from homeassistant.helpers.event import async_call_later
 
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
+
+ATTR_DIRECTION = "direction"
+ATTR_MAX_DURATION = "max_duration"
+DIRECTION_UP = "up"
+DIRECTION_DOWN = "down"
+DEFAULT_MAX_DURATION = 10
 
 
 # 'switch' will receive discovery_info={'optional': 'arguments'}
@@ -28,6 +39,22 @@ async def async_setup_entry(hass, config_entry, async_add_devices, discovery_inf
     for device_object in devices:
         async_add_devices([FreeAtHomeLight(device_object)])
 
+    platform = entity_platform.current_platform.get()
+    platform.async_register_entity_service(
+            "light_start_dimming",
+            {
+                vol.Required(ATTR_DIRECTION): vol.In([DIRECTION_UP, DIRECTION_DOWN]),
+                vol.Optional(ATTR_MAX_DURATION, default=DEFAULT_MAX_DURATION):
+                    vol.All(vol.Coerce(float), vol.Range(min=0.5, max=60)),
+            },
+            "async_start_dimming",
+        )
+    platform.async_register_entity_service(
+            "light_stop_dimming",
+            {},
+            "async_stop_dimming",
+        )
+
 
 class FreeAtHomeLight(LightEntity):
     """ Free@home light """
@@ -42,6 +69,7 @@ class FreeAtHomeLight(LightEntity):
     _max_color_temp_kelvin = None
     _min_color_temp_kelvin = None
     _rgb_color = None
+    _cancel_dimming_timeout = None
 
     def __init__(self, device):
         self.light_device = device
@@ -146,6 +174,41 @@ class FreeAtHomeLight(LightEntity):
             await self.async_update_ha_state(True)
 
         self.light_device.register_device_updated_cb(after_update_callback)
+
+    async def async_will_remove_from_hass(self):
+        """Do not leave the actuator dimming without anyone to stop it."""
+        if self._cancel_dimming_timeout is not None:
+            await self.async_stop_dimming()
+
+    @callback
+    def _clear_dimming_timeout(self):
+        if self._cancel_dimming_timeout is not None:
+            self._cancel_dimming_timeout()
+            self._cancel_dimming_timeout = None
+
+    def _check_relative_dimming(self):
+        if not self.light_device.supports_relative_dimming():
+            raise HomeAssistantError(f"{self.entity_id} does not support relative dimming")
+
+    async def async_start_dimming(self, direction, max_duration=DEFAULT_MAX_DURATION):
+        """Let the actuator dim until it is stopped, like holding a wall switch."""
+        self._check_relative_dimming()
+        self._clear_dimming_timeout()
+
+        async def stop_after_timeout(_now):
+            self._cancel_dimming_timeout = None
+            await self.async_stop_dimming()
+
+        # Start the timeout first. The stop command may arrive while the start
+        # command is still being sent, and has to find the timeout to cancel.
+        self._cancel_dimming_timeout = async_call_later(self.hass, max_duration, stop_after_timeout)
+        await self.light_device.start_dimming(direction == DIRECTION_UP)
+
+    async def async_stop_dimming(self):
+        """Stop a running dimming movement."""
+        self._check_relative_dimming()
+        self._clear_dimming_timeout()
+        await self.light_device.stop_dimming()
 
     async def async_turn_on(self, **kwargs):
         """Instruct the light to turn on.
