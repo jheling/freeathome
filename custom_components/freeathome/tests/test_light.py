@@ -196,3 +196,40 @@ class TestDimmer6Gang:
         assert light.device_info["model"] == "Dimmaktor 6-fach"
         assert light.device_info["sw_version"] == "2.1240"
         assert light.is_on() == False
+
+    async def test_relative_dimming(self, _):
+        client = get_client()
+        await client.find_devices(True)
+        light = next((el for el in client.get_devices("light") if el.lookup_key == "ABB701312345/ch0005"))
+
+        assert light.supports_relative_dimming() == True
+
+        await light.start_dimming(up=True)
+        client.set_datapoint.assert_called_once_with("ABB701312345", "ch0005", "idp0001", "9")
+
+        client.set_datapoint.reset_mock()
+        await light.start_dimming(up=False)
+        client.set_datapoint.assert_called_once_with("ABB701312345", "ch0005", "idp0001", "1")
+
+        client.set_datapoint.reset_mock()
+        await light.stop_dimming()
+        client.set_datapoint.assert_called_once_with("ABB701312345", "ch0005", "idp0001", "0")
+
+        # The command itself does not change the state
+        brightness = light.get_brightness()
+        light.update_datapoint("idp0001", "9")
+        assert light.get_brightness() == brightness
+        assert light.is_on() == False
+
+
+@patch("fah.pfreeathome.Client.get_config", return_value=load_fixture("100C_sensor_actuator_1gang.xml"))
+class TestNoRelativeDimming:
+    async def test_switching_actuator(self, _):
+        client = get_client()
+        await client.find_devices(True)
+        light = client.get_devices("light")[0]
+
+        assert light.supports_relative_dimming() == False
+        await light.start_dimming(up=True)
+        await light.stop_dimming()
+        client.set_datapoint.assert_not_called()

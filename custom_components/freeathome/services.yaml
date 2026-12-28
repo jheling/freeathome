@@ -22,6 +22,40 @@ cover_force_position:
       description: Position you want the cover to be in. Supported positions are open, closed and none.
       example: "closed"
 
+light_start_dimming:
+  description: "Let a dimming actuator dim smoothly by itself until light_stop_dimming is called, like holding a wall switch."
+  target:
+    entity:
+      integration: freeathome
+      domain: light
+  fields:
+    direction:
+      description: Direction to dim in, up or down.
+      required: true
+      example: "up"
+      selector:
+        select:
+          options:
+            - "up"
+            - "down"
+    max_duration:
+      description: Stop dimming after this many seconds, in case light_stop_dimming is never received.
+      default: 10
+      example: 10
+      selector:
+        number:
+          min: 0.5
+          max: 60
+          step: 0.5
+          unit_of_measurement: s
+
+light_stop_dimming:
+  description: "Stop a dimming movement started with light_start_dimming."
+  target:
+    entity:
+      integration: freeathome
+      domain: light
+
 thermostat_temperature_correction:
   description: "Change temperature correction for a thermostat"
   fields:
