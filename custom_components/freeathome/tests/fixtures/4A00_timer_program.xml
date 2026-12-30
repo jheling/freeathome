@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+    <strings />
+    <floorplan/>
+    <timerPrograms maxTimersPerTime="ff" maxTimerPrograms="ff">
+        <timerProgram uid="tpr1" zombie="false" enabled="true" type="default" displayName="Kids" virtualDeviceId="FFFF4A00000A">
+            <timers>
+                <timer uid="tmr1" zombie="false" offset="540" mode="0" latest="1439" paused="false" serialNumber="ABB700000001/ch0000" earliest="0" latestEnabled="1" earliestEnabled="1" weekDays="012">
+                    <dataPoint pairingId="0023" value="0"/>
+                </timer>
+                <timer uid="tmr2" zombie="false" offset="-30" mode="2" latest="1049" paused="true" serialNumber="ABB700000001/ch0001" earliest="1020" latestEnabled="1" earliestEnabled="1" weekDays="1402356">
+                    <dataPoint pairingId="0001" value="1"/>
+                    <dataPoint pairingId="0011" value="28"/>
+                </timer>
+                <timer uid="tmr3" zombie="false" offset="broken" mode="0" serialNumber="x" weekDays="0"/>
+            </timers>
+        </timerProgram>
+    </timerPrograms>
+    <devices>
+        <device softwareVersion="1.0" nameId="00B2" deviceId="B001" serialNumber="ABB700000001" commissioningState="ready">
+            <attribute name="displayName">Actuator</attribute>
+            <channels>
+                <channel mask="00000000" nameId="02AB" i="ch0000">
+                    <attribute name="displayName">Bedroom</attribute>
+                    <inputs/><outputs/><parameters/>
+                </channel>
+                <channel mask="00000000" nameId="02AB" i="ch0001">
+                    <inputs/><outputs/><parameters/>
+                </channel>
+            </channels>
+        </device>
+        <device softwareVersion="0.1" deviceFlavor="00" buildNumber="00000000" iconId="0073" maxAPDULength="31" profile="0000" nameId="02AB" type="timer" domainAddress="D351" softwareId="0001" deviceId="4A00" name="Time program actuator" serialNumber="FFFF4A00000A" commissioningState="ready" consistencyTag="0" copyId="0">
+            <attribute name="displayName">Kids</attribute>
+            <channels>
+                <channel maxScenes="0A" channelId="A001" isActive="true" mask="FFFFFFFF" nameId="02AB" persistentId="0000" sameLocation="true" i="ch0000" cid="FFFFA001">
+                    <attribute name="displayName">Kids</attribute>
+                    <attribute name="functionId">4a00</attribute>
+                    <functions>
+                        <function isDefault="true" nameId="02AB" functionId="4A00" actuatorMatchCode="00000001" sensorMatchCode="00000000" name="Time program actuator"/>
+                    </functions>
+                    <inputs>
+                        <dataPoint primal="true" dpt="0101" pairingId="F101" matchCode="00000001" maxConnections="FF" i="idp0000" full="false">
+                            <value>1</value>
+                        </dataPoint>
+                        <dataPoint dpt="1201" pairingId="0004" matchCode="00000001" maxConnections="FF" i="idp0001" full="false">
+                            <value>0</value>
+                        </dataPoint>
+                    </inputs>
+                    <outputs>
+                        <dataPoint defaultConnection="true" dpt="0101" pairingId="F102" matchCode="00000001" maxConnections="01" i="odp0000" full="false">
+                            <value>1</value>
+                            <address timeSlot="0" primary="true" singleSink="false">bf90</address>
+                        </dataPoint>
+                    </outputs>
+                    <parameters/>
+                </channel>
+            </channels>
+        </device>
+    </devices>
+</project>

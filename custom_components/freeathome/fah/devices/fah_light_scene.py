@@ -9,10 +9,6 @@ from ..const import (
 
 LOG = logging.getLogger(__name__)
 
-# TODO: Add a FahTimerProfile class for timer profiles (function ID 4A00)
-# Timer profiles may be switched on and off, so they are not exactly
-# like scenes, but more like switches
-
 class FahLightScene(FahDevice):
     """ Free@home scene   """
 

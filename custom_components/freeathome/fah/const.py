@@ -83,6 +83,10 @@ FUNCTION_IDS_SWITCHING_ACTUATOR = [
         0x0007, # Switch actuator
         ]
 
+FUNCTION_IDS_TIMER_PROGRAM = [
+        0x4A00, # FID_TIMER_PROGRAM_SWITCH_ACTUATOR
+        ]
+
 FUNCTION_IDS_TRIGGER = [
         0x0045, # Trigger
         ]
@@ -277,6 +281,10 @@ PID_MEASURED_BRIGHTNESS = 0x0403
 
 # Scenes
 PID_SCENE_CONTROL = 0x0004
+
+# Timer program: enable/disable, and whether it is enabled
+PID_TIMER_PROGRAM_ON_OFF = 0xF101
+PID_TIMER_PROGRAM_INFO_ON_OFF = 0xF102
 
 # Binary sensor
 # PID_SWITCH_ON_OFF = 0x0001 defined above

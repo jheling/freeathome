@@ -211,6 +211,35 @@ action: freeathome.refresh
 ```
 
 
+### Timer programs
+
+Every free@home timer program becomes a switch, for example
+`switch.timer_holiday`. It shows whether the program is enabled, and turning
+the switch on or off enables or disables the program. The SysAP keeps running
+the timers itself.
+
+The `timers` attribute lists the timers in the program with their id, time,
+days, target and what they do. It is read at startup and by the
+`freeathome.refresh` action, so call that action after editing timers in the
+free@home app.
+
+The `freeathome.set_timer` action changes one timer. What you leave out stays
+as it is:
+
+```yaml
+action: freeathome.set_timer
+target:
+  entity_id: switch.timer_holiday
+data:
+  timer: tmr1234ABCD   # id from the timers attribute
+  time: "09:30"         # or sun: sunrise / sunset, with offset in minutes
+  days: [mon, tue, wed]
+```
+
+The other options are `not_before`, `not_after` and `paused`. The action reads
+the timer back afterwards and fails if the SysAP did not take over the change.
+On an older SysAP that can take 20 seconds.
+
 ## Debugging
 
 If one of your devices does not work, feel free to open an issue. Please provide some debugging information about your setup. In order to add new devices, please also send a copy of your free@home device XML configuration as well as some status updates. See below how to obtain both.

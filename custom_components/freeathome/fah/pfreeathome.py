@@ -51,11 +51,13 @@ from .devices.fah_cover import FahCover
 from .devices.fah_cover_group import FahCoverGroup
 from .devices.fah_sensor import FahSensor
 from .devices.fah_lock import FahLock
+from .devices.fah_timer_program import FahTimerProgram, get_timer_programs
 
 from .const import (
     NAME_IDS_TO_BINARY_SENSOR_SUFFIX,
     FUNCTION_IDS_AIR_QUALITY_SENSOR,
     FUNCTION_IDS_WEATHER_STATION,
+    FUNCTION_IDS_TIMER_PROGRAM,
     PID_SET_ABSOLUTE_POSITION_SLATS,
     PID_SYSAP_INFO_ABSOLUTE_POSITION_SLATS,
     )
@@ -528,6 +530,15 @@ class Client(slixmpp.ClientXMPP):
         except IqError as error:
             raise error
 
+    async def modify_timer(self, uid, settings):
+        """Change one timer of a timer program, all settings are strings"""
+        my_iq = await self.send_rpc_iq('RemoteInterface.modifyTimeObject',
+                                       'timer', uid, settings, timeout=20)
+        my_iq.enable('rpc_query')
+        fault = my_iq['rpc_query']['method_response']['fault']
+        if fault is not None:
+            raise RuntimeError(fault['string'])
+
     def send_rpc_iq(self, command, *argv, timeout=None, callback=None):
         """ Compose a specific message  """
 
@@ -652,6 +663,13 @@ class Client(slixmpp.ClientXMPP):
         self.report_messages(root, initializing)
 
         updated_devices = set()
+
+        # The full XML also holds the timers of every timer program
+        if initializing:
+            timer_programs = get_timer_programs(root)
+            for device in self.filter_devices(FahTimerProgram):
+                device.timers, device.timer_settings = timer_programs.get(device.serialnumber, ([], {}))
+                updated_devices.add(device)
 
         # Iterate over all channels -> devices -> datapoints
         devices = root.find('devices')
@@ -1000,7 +1018,12 @@ class Client(slixmpp.ClientXMPP):
                     if floor_id != '' and room_id != '' and self.use_room_names:
                         room_suffix = ' (' + roomnames[floor_id][room_id] + ')'
 
-                    if room_id == '':
+                    # Timer programs are never assigned to a room
+                    if function_id in FUNCTION_IDS_TIMER_PROGRAM:
+                        display_name = 'Timer ' + display_name
+                        # The entity takes over the name of the device
+                        device_info = {**device_info, "name": display_name}
+                    elif room_id == '':
                         LOG.info('Ignoring serialnumber %s, channel_id %s, function ID %s since it is not assigned to a room', device_serialnumber, channel_id, function_id)
                         continue
 
@@ -1010,7 +1033,7 @@ class Client(slixmpp.ClientXMPP):
                     entity_created = False
 
                     # Ask all classes if the current function ID should be handled
-                    for fah_class in [FahLight, FahSwitch, FahTrigger, FahCover, FahCoverGroup, FahBinarySensor, FahThermostat, FahLightScene, FahLightGroup, FahSensor, FahLock]:
+                    for fah_class in [FahLight, FahSwitch, FahTrigger, FahCover, FahCoverGroup, FahBinarySensor, FahThermostat, FahLightScene, FahLightGroup, FahSensor, FahLock, FahTimerProgram]:
                         # Add position suffix to name, e.g. 'LT' for left, top
                         position_suffix = NAME_IDS_TO_BINARY_SENSOR_SUFFIX.get(channel_name_id, '')
 
