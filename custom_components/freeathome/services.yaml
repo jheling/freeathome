@@ -32,3 +32,71 @@ thermostat_temperature_correction:
       description: Desired temperature_correction. Supportes signed load values.
       example: "-1.0"
 
+
+set_timer:
+  name: "Set timer"
+  description: "Change one timer of a free@home timer program. What is left out stays as it is."
+  target:
+    entity:
+      integration: freeathome
+      domain: switch
+  fields:
+    timer:
+      name: "Timer"
+      description: "The id of the timer, from the timers attribute of the switch."
+      required: true
+      example: "tmr1234ABCD"
+      selector:
+        text:
+    time:
+      name: "Time"
+      description: "Fixed time. Cannot be combined with sun."
+      example: "09:00"
+      selector:
+        time:
+    sun:
+      name: "Sun"
+      description: "Run at sunrise or sunset instead of a fixed time."
+      selector:
+        select:
+          options:
+            - "sunrise"
+            - "sunset"
+    offset:
+      name: "Offset"
+      description: "Minutes after sunrise or sunset, negative for before. Only with sun."
+      selector:
+        number:
+          min: -720
+          max: 720
+          unit_of_measurement: "min"
+          mode: box
+    days:
+      name: "Days"
+      description: "The days on which the timer runs."
+      selector:
+        select:
+          multiple: true
+          options:
+            - "mon"
+            - "tue"
+            - "wed"
+            - "thu"
+            - "fri"
+            - "sat"
+            - "sun"
+    not_before:
+      name: "Not before"
+      description: "Earliest time for a timer that follows the sun."
+      selector:
+        time:
+    not_after:
+      name: "Not after"
+      description: "Latest time for a timer that follows the sun."
+      selector:
+        time:
+    paused:
+      name: "Paused"
+      description: "Skip this timer while the rest of the program keeps running."
+      selector:
+        boolean:
